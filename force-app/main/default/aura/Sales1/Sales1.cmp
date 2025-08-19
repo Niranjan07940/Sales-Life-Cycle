@@ -1,0 +1,12 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="Sales">
+    <ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+    <lightning:card title="Agent Points Breakdown (Positive vs Negative)">
+        <div class="slds-p-around_medium" style="height: 500px;">
+            <canvas id="agentPointsBarChart" lwc:dom="manual"
+                    style="height: 100%; width: 100%;"></canvas>
+        </div>
+    </lightning:card>
+
+
+    
+</aura:component>

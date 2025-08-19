@@ -1,0 +1,197 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="Rewards">
+
+    <aura:attribute name="chartData" type="Object" />
+    <aura:attribute name="fromDate" type="Date" />
+    <aura:attribute name="toDate" type="Date" />
+    <aura:attribute name="agents" type="List" />
+    <aura:attribute name="filteredAgents" type="List" />
+    <aura:attribute name="searchText" type="String" />
+    <aura:attribute name="paginatedAgents" type="List" />
+    <aura:attribute name="currentPage" type="Integer" default="1" />
+    <aura:attribute name="pageSize" type="Integer" default="5" />
+    <aura:attribute name="isNextDisabled" type="Boolean" default="false" />
+    <aura:attribute name="isPrevDisabled" type="Boolean" default="true" />
+    <aura:attribute name="searchText1" type="String" />
+    <aura:attribute name="chartData1" type="Object" />
+    <aura:attribute name="agentPointsData" type="Object"/>
+
+    <aura:attribute name="fromDate1" type="Date"/>
+    <aura:attribute name="toDate1" type="Date"/>
+
+
+    <ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+
+
+
+    <div class="slds-page-header slds-page-header_record-home slds-p-around_medium">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon iconName="utility:queue" alternativeText="ContactTracing!" title="Digirasa" />    
+                    </div>
+                    <div class="slds-media__body">
+                        
+
+                        <div class="slds-page-header__name">
+                            <div class="slds-page-header__name-title">
+                                <h1>
+                                    <span>SalesCycle</span>
+                                    <span class="slds-page-header__title slds-truncate" title="Invenory">Rewards</span>
+                                </h1>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <lightning:layout multipleRows="false" class="slds-grid slds-wrap">
+
+    <!-- Left Card (Top 5 Agents) -->
+    <lightning:layoutItem size="4" padding="around-small" class="slds-grid slds-grid_vertical slds-grow">
+        <div class="slds-box slds-grow">
+            <lightning:card title="Top 5 Agents by Points (Only Converted)" class="slds-grow">
+                <div class="slds-p-around_medium">
+                    <lightning:input type="date" label="From Date" value="{!v.fromDate}" onchange="{!c.handleDateChange}" />
+                    <lightning:input type="date" label="To Date" value="{!v.toDate}" onchange="{!c.handleDateChange}" />
+                </div>
+                <div class="slds-p-around_medium slds-grow">
+                    <canvas id="topAgentsChart" width="400" height="200"></canvas>
+                </div>
+            </lightning:card>
+        </div>
+    </lightning:layoutItem>
+    <!-- Right Card (Agent Leads Status) -->
+    <lightning:layoutItem size="8" padding="around-small" class="slds-grid slds-grid_vertical slds-grow">
+        <div class="slds-box slds-grow">
+            <lightning:card title="Agent Leads Status Overview (default Leads count At each stage)" class="slds-grow">
+                <div class="slds-p-around_medium">
+                    <lightning:input label="Agent Name or Email" value="{!v.searchText1}" onchange="{!c.fetchChartData}" />
+                    <div class="slds-m-top_medium" style="height: 300px;">
+                        <canvas id="customLeadStatusChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </lightning:card>
+        </div>
+    </lightning:layoutItem>
+
+</lightning:layout>
+
+
+    <lightning:layout multipleRows="false">
+    <lightning:layoutItem size="12" padding="around-small">
+        <lightning:card title="Rewards Report">
+        <div class="slds-p-around_medium">
+            <lightning:input label="Search by Agent Name or Email" value="{!v.searchText}" onchange="{!c.handleSearch}" />
+
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_medium">
+                <thead>
+                    <tr>
+                        <th>Agent Name</th>
+                        <th>Email</th>
+                        <th>Total Leads</th>
+                        <th>Total Points</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <aura:iteration items="{!v.filteredAgents}" var="agent">
+                        <!-- Agent Summary Row -->
+                        <tr class="slds-theme_shade">
+                            <td><b>{!agent.agentName}</b></td>
+                            <td>{!agent.agentEmail}</td>
+                            <td>{!agent.totalLeads}</td>
+                            <td>{!agent.totalPoints}</td>
+                            <td>
+                                <lightning:buttonIcon iconName="{!agent.showLeads ? 'utility:chevrondown' : 'utility:chevronright'}"
+                                                      variant="bare"
+                                                      alternativeText="Toggle Leads"
+                                                      onclick="{!c.toggleLeads}"
+                                                      value="{!agent.agentId}" />
+                            </td>
+                        </tr>
+
+                        <!-- Conditional Leads Rows -->
+                        <aura:if isTrue="{!agent.showLeads}">
+                            <tr>
+                                <td colspan="5" class="slds-p-left_large slds-p-vertical_small">
+                                    <table class="slds-table slds-table_cell-buffer slds-table_striped slds-table_fixed-layout slds-table_col-bordered">
+                                        <thead>
+                                            <tr class="slds-text-title_caps">
+                                                <th>Lead Name</th>
+                                                <th>Status</th>
+                                                <th>Reward Points</th>
+                                                <th>Reward Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!agent.leads}" var="lead">
+                                                <tr>
+                                                    <td>{!lead.leadName}</td>
+                                                    <td>{!lead.leadStatus}</td>
+                                                    
+                                                    <td>{!lead.rewardPoints}</td>
+                                                    <td>{!lead.rewardDateTime}</td>
+                                                </tr>
+                                            </aura:iteration>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        </aura:if>
+                    </aura:iteration>
+                </tbody>
+            </table>
+            <div class="slds-m-top_medium slds-align_absolute-center">
+    <lightning:button label="Previous" onclick="{!c.goToPreviousPage}" disabled="{!v.isPrevDisabled}" class="slds-m-right_small" />
+    <lightning:button label="Next" onclick="{!c.goToNextPage}" disabled="{!v.isNextDisabled}" />
+</div>
+
+        </div>
+    </lightning:card>
+        
+    </lightning:layoutItem>
+    </lightning:layout>
+
+    <!-- Wrapper DIV with fixed height -->
+<div class="slds-grid slds-wrap" style="min-height: 500px;">
+
+    <!-- Left Card: Points Per Agent -->
+    <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+        <div class="slds-box slds-theme_default" style="height: 100%;">
+            <lightning:card title="Total Reward Points Per Agent (Horizontal Chart)">
+                <div class="slds-p-around_medium" style="height: 400px;">
+                    <canvas id="agentPointsChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+                </div>
+            </lightning:card>
+        </div>
+    </div>
+
+    <!-- Right Card: Avg. Conversion Time -->
+    <div class="slds-col slds-size_2-of-3 slds-p-around_small">
+        <div class="slds-box slds-theme_default" style="height: 100%;">
+            <lightning:card title="Avg. Conversion Time Per Agent">
+                <div class="slds-p-around_medium">
+                    <lightning:input type="date" label="From Date" value="{!v.fromDate1}" onchange="{!c.loadAvgConversionChart}" />
+                    <lightning:input type="date" label="To Date" value="{!v.toDate1}" onchange="{!c.loadAvgConversionChart}" />
+                </div>
+                <div class="slds-p-around_medium" style="height: 400px;">
+                    <canvas id="avgConversionChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+                </div>
+            </lightning:card>
+        </div>
+    </div>
+
+</div>
+
+
+    
+
+
+    
+    
+</aura:component>

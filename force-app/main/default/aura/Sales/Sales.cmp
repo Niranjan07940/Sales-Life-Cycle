@@ -1,0 +1,174 @@
+<aura:component implements="force:apphostable,flexipage:availableForAllPageTypes" controller="Sales">
+
+<aura:attribute name="statusCounts" type="Map" />
+<aura:attribute name="leadAgentData" type="Map" />
+<aura:attribute name="leadAges" type="Map" />
+<aura:attribute name="leadsUpdatedThisWeek" type="Integer" default="0"/>
+<aura:attribute name="funnelData" type="Map" />
+<aura:attribute name="heatmapData" type="Map" />
+<aura:attribute name="totalLeads" type="Integer" />
+<aura:attribute name="totalAgents" type="Integer" />
+<aura:attribute name="totalConverted" type="Integer" />
+<aura:attribute name="totalNotConverted" type="Integer" />
+
+
+<ltng:require scripts="{!$Resource.Charts}" afterScriptsLoaded="{!c.doInit}" />
+
+
+     <div class="slds-page-header slds-page-header_record-home slds-p-around_medium">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon iconName="utility:queue" alternativeText="ContactTracing!" title="SalesCycle" />    
+                    </div>
+                    <div class="slds-media__body">
+
+                        <div class="slds-page-header__name">
+                            <div class="slds-page-header__name-title">
+                                <h1>
+                                    <span>SalesCycle</span>
+                                    <span class="slds-page-header__title slds-truncate" title="Invenory">Sales</span>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <lightning:layout multipleRows="false" class="slds-p-around_medium slds-grid slds-wrap">
+    <!-- Total Orders -->
+    <lightning:layoutItem size="3" padding="around-small">
+        <div class="slds-box slds-theme_default slds-p-around_medium slds-grid slds-grid_vertical slds-align_absolute-center"
+             style="border-radius: 0.5rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+            <div class="slds-grid slds-grid_align-spread slds-size_1-of-1">
+                <div class="slds-text-title_caps">Total Agents</div>
+                <div class="slds-icon_container"
+                     style="background: #E8F4FD; padding: 0.5rem; border-radius: 0.5rem;">
+                    <lightning:icon iconName="utility:cart" alternativeText="Orders" size="small"
+                                    style="color: #0070d2;" />
+                </div>
+            </div>
+            <div class="slds-text-heading_medium slds-m-top_small">{!v.totalAgents}</div>
+            <div class="slds-text-color_success slds-m-top_xx-small">Total No of Agents</div>
+        </div>
+    </lightning:layoutItem>
+
+    <!-- Total Revenue -->
+    <lightning:layoutItem size="3" padding="around-small">
+        <div class="slds-box slds-theme_default slds-p-around_medium slds-grid slds-grid_vertical slds-align_absolute-center"
+             style="border-radius: 0.5rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+            <div class="slds-grid slds-grid_align-spread slds-size_1-of-1">
+                <div class="slds-text-title_caps">Total Leads</div>
+                <div class="slds-icon_container"
+                     style="background: #FDEFEF; padding: 0.5rem; border-radius: 0.5rem;">
+                    <lightning:icon iconName="utility:currency" alternativeText="Revenue" size="small"
+                                    style="color: #C23934;" />
+                </div>
+            </div>
+            <div class="slds-text-heading_medium slds-m-top_small">{!v.totalLeads}</div>
+            <div class="slds-text-color_success slds-m-top_xx-small">Total Leads till Now</div>
+        </div>
+    </lightning:layoutItem>
+
+    <!-- Today's Orders -->
+    <lightning:layoutItem size="3" padding="around-small">
+        <div class="slds-box slds-theme_default slds-p-around_medium slds-grid slds-grid_vertical slds-align_absolute-center"
+             style="border-radius: 0.5rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+            <div class="slds-grid slds-grid_align-spread slds-size_1-of-1">
+                <div class="slds-text-title_caps">Total Converted</div>
+                <div class="slds-icon_container"
+                     style="background: #E6F9F0; padding: 0.5rem; border-radius: 0.5rem;">
+                    <lightning:icon iconName="utility:user" alternativeText="Users" size="small"
+                                    style="color: #28a745;" />
+                </div>
+            </div>
+            <div class="slds-text-heading_medium slds-m-top_small">{!v.totalConverted}</div>
+            <div class="slds-text-color_success slds-m-top_xx-small">Total Converted till now</div>
+        </div>
+    </lightning:layoutItem>
+
+    <!-- Today's Revenue -->
+    <lightning:layoutItem size="3" padding="around-small">
+        <div class="slds-box slds-theme_default slds-p-around_medium slds-grid slds-grid_vertical slds-align_absolute-center"
+             style="border-radius: 0.5rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);">
+            <div class="slds-grid slds-grid_align-spread slds-size_1-of-1">
+                <div class="slds-text-title_caps">Total Not Converted</div>
+                <div class="slds-icon_container"
+                     style="background: #FEF8E7; padding: 0.5rem; border-radius: 0.5rem;">
+                    <lightning:icon iconName="utility:currency" alternativeText="Views" size="small"
+                                    style="color: #F2C037;" />
+                </div>
+            </div>
+            <div class="slds-text-heading_medium slds-m-top_small">{!v.totalNotConverted}</div>
+            <div class="slds-text-color_success slds-m-top_xx-small">Not Converted Leads till now</div>
+        </div>
+    </lightning:layoutItem>
+</lightning:layout>
+
+
+    <lightning:layout multipleRows="false" class="slds-p-around_medium slds-grid slds-wrap">
+ 
+         <lightning:layoutItem size="4" padding="around-small">
+            <lightning:card title="Lead Status Distribution">
+                 <div class="slds-p-around_medium" style="height: 400px;">
+                    <canvas id="leadStatusChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+                 </div>
+            </lightning:card>
+         </lightning:layoutItem>
+         <lightning:layoutItem size="4" padding="around-small">
+            <lightning:card title="Number of Leads per Agent">
+        <div class="slds-p-around_medium" style="height: 400px;">
+            <canvas id="leadsPerAgentChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+        </div>
+    </lightning:card>
+         </lightning:layoutItem>
+         <lightning:layoutItem size="4" padding="around-small">
+            <lightning:card title="Lead Age Buckets">
+                <div class="slds-p-around_medium" style="height: 400px;">
+                   <canvas id="leadAgeChart" lwc:dom="manual" style="height: 100%; width: 100%;"></canvas>
+                </div>
+            </lightning:card>
+         </lightning:layoutItem>
+    </lightning:layout>
+
+    <lightning:layout multipleRows="false" class="slds-p-around_medium slds-grid slds-wrap">
+         <lightning:layoutItem size="6" padding="around-small">
+            <lightning:card title="Status Change Heatmap">
+                <div class="slds-p-around_medium" style="height: 500px;">
+                     <canvas id="statusHeatmap" lwc:dom="manual" style="width: 100%; height: 100%;"></canvas>
+                </div>
+            </lightning:card>
+         </lightning:layoutItem>
+         <lightning:layoutItem size="6" padding="around-small">
+            <lightning:card title="Agent Points Breakdown (Positive vs Negative)">
+        <div class="slds-p-around_medium" style="height: 500px;">
+            <canvas id="agentPointsBarChart" lwc:dom="manual"
+                    style="height: 100%; width: 100%;"></canvas>
+        </div>
+    </lightning:card>
+            
+            
+         </lightning:layoutItem>
+    </lightning:layout>
+
+    
+   <!-- <lightning:card title="Agent Activity Timeline">
+
+    <div class="slds-p-around_medium" style="height: 500px;">
+
+        <canvas id="timelineChart" lwc:dom="manual" style="width: 100%; height: 100%;"></canvas>
+
+    </div>
+
+</lightning:card> -->
+
+
+
+
+
+    
+
+</aura:component>
